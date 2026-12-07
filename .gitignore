@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+TripoSR/
+outputs/*
+!outputs/.gitkeep
+.DS_Store
