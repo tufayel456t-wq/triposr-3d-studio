@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TripoSR Studio — Real AI 3D Model Generator</title>
-  <meta name="description" content="Create real 3D models (.GLB and .OBJ) from any image or sketch using the open-source VAST-AI-Research TripoSR neural reconstruction engine." />
+  <title>TripoSR &amp; Hunyuan3D-2 Studio — HD AI 3D Model Generator</title>
+  <meta name="description" content="Multi-engine AI 3D Model Generator Studio supporting TripoSR Local, Tencent Hunyuan3D-2 HD, and Tripo Official Cloud API v2.5/v3.0 with WebGL PBR UV texture viewer and .GLB/.OBJ export." />
   <style>
     :root {
       --bg: #0f1116;
@@ -29,23 +29,21 @@
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 13px; -webkit-font-smoothing: antialiased;
     }
-    button, input, select { font-family: inherit; color: inherit; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
     button { cursor: pointer; }
     .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
 
-    /* Top Header */
     .topbar {
       height: 52px; flex-shrink: 0;
       background: var(--sidebar); border-bottom: 1px solid var(--border);
-      padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       z-index: 20;
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo {
       width: 30px; height: 30px; border-radius: 8px;
       background: var(--accent); color: var(--accent-fg);
-      display: grid; place-items: center; font-weight: 800; font-size: 12px; letter-spacing: -0.02em;
-      flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 800; font-size: 12px; flex-shrink: 0;
     }
     .brand-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; margin: 0; white-space: nowrap; }
     .status-pill {
@@ -58,136 +56,107 @@
     .status-dot.ready { background: var(--ok); }
     .status-dot.error { background: var(--err); }
 
-    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .top-actions { display: flex; align-items: center; gap: 7px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      transition: background 140ms ease, border-color 140ms ease, transform 80ms ease;
-      text-decoration: none;
+      transition: background 140ms ease, border-color 140ms ease; text-decoration: none;
     }
     .btn:hover { background: var(--surface-hover); border-color: #3b4459; }
-    .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
     .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
     .mobile-toggle { display: none; }
 
-    /* Workspace Grid */
     .workspace { flex: 1; min-height: 0; display: flex; position: relative; overflow: hidden; }
-
-    /* Left Sidebar */
     .sidebar {
-      width: 340px; max-width: 90vw; flex-shrink: 0;
+      width: 350px; max-width: 90vw; flex-shrink: 0;
       background: var(--sidebar); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; min-height: 0; z-index: 15;
     }
-    .mode-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-      padding: 10px 12px 0;
-    }
+    .engine-bar { padding: 10px 12px 0; display: flex; flex-direction: column; gap: 5px; }
+    .mode-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 10px 12px 0; }
     .mode-tab {
-      padding: 8px 6px; border-radius: 8px; border: 1px solid transparent;
+      padding: 7px 4px; border-radius: 8px; border: 1px solid transparent;
       background: transparent; color: var(--muted); font-size: 12px; font-weight: 600;
-      transition: all 140ms ease;
     }
     .mode-tab:hover { color: var(--text); background: var(--surface); }
-    .mode-tab.active {
-      background: var(--surface); color: var(--text); border-color: var(--border);
-    }
+    .mode-tab.active { background: var(--surface); color: var(--text); border-color: var(--border); }
 
     .sidebar-body {
       flex: 1; overflow-y: auto; padding: 12px;
-      display: flex; flex-direction: column; gap: 14px;
+      display: flex; flex-direction: column; gap: 12px;
     }
     .sidebar-body::-webkit-scrollbar, .history-strip::-webkit-scrollbar { width: 5px; height: 5px; }
-    .sidebar-body::-webkit-scrollbar-thumb, .history-strip::-webkit-scrollbar-thumb {
-      background: var(--border); border-radius: 99px;
-    }
+    .sidebar-body::-webkit-scrollbar-thumb, .history-strip::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
 
     .panel { display: none; flex-direction: column; gap: 12px; }
     .panel.active { display: flex; }
 
     .dropzone {
       border: 1.5px dashed var(--border); border-radius: var(--radius);
-      background: var(--bg); padding: 14px; text-align: center;
-      cursor: pointer; transition: border-color 150ms ease, background 150ms ease;
+      background: var(--bg); padding: 14px; text-align: center; cursor: pointer;
     }
     .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: #141720; }
     .dropzone img {
-      max-width: 100%; max-height: 170px; border-radius: 8px;
+      max-width: 100%; max-height: 165px; border-radius: 8px;
       object-fit: contain; display: block; margin: 0 auto 8px;
-      background: repeating-conic-gradient(#1f2430 0% 25%, #161922 0% 50%) 50% / 14px 14px;
     }
     .drop-title { font-weight: 600; margin: 6px 0 2px; }
-    .drop-sub { font-size: 12px; color: var(--muted); margin: 0; }
+    .drop-sub { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
 
-    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
     .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
     .label { color: var(--muted); font-weight: 500; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
-    select {
+    select, input[type="text"], input[type="password"], textarea {
       width: 100%; padding: 8px 10px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--bg); font-size: 12px;
     }
+    textarea { resize: vertical; min-height: 82px; }
     input[type="range"] {
       width: 100%; -webkit-appearance: none; appearance: none;
       height: 4px; border-radius: 99px; background: var(--border); outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none;
-      width: 14px; height: 14px; border-radius: 50%;
+      -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
       background: var(--accent); border: 2px solid var(--bg); cursor: pointer;
     }
     input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
 
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 11px; display: flex; flex-direction: column; gap: 10px;
+      border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .engine-note {
+      font-size: 11.5px; color: var(--muted); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; line-height: 1.4;
     }
 
-    /* Sketch Pad */
     .sketch-wrap {
       border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);
       background: repeating-conic-gradient(#242936 0% 25%, #1a1e28 0% 50%) 50% / 16px 16px;
     }
     #sketchCanvas { display: block; width: 100%; aspect-ratio: 1 / 1; touch-action: none; cursor: crosshair; }
     .swatch-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .swatch {
-      width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent;
-      padding: 0; transition: transform 100ms ease;
-    }
+    .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
     .swatch.active { border-color: #ffffff; transform: scale(1.12); }
 
-    /* Examples Grid */
-    .examples-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-    }
+    .examples-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .example-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
       padding: 6px; text-align: left; display: flex; flex-direction: column; gap: 5px;
-      transition: border-color 140ms ease, transform 120ms ease;
     }
-    .example-card:hover { border-color: var(--accent); transform: translateY(-1px); }
-    .example-card img {
-      width: 100%; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 6px;
-      background: #12151c;
-    }
+    .example-card:hover { border-color: var(--accent); }
+    .example-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 6px; background: #12151c; }
     .example-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* History Strip */
-    .history-box {
-      flex-shrink: 0; border-top: 1px solid var(--border);
-      background: var(--bg); padding: 9px 12px;
-    }
-    .history-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 7px; font-size: 12px; color: var(--muted); font-weight: 600;
-    }
+    .history-box { flex-shrink: 0; border-top: 1px solid var(--border); background: var(--bg); padding: 9px 12px; }
+    .history-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; font-size: 12px; color: var(--muted); font-weight: 600; }
     .history-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
     .hist-item {
-      flex-shrink: 0; width: 72px; padding: 4px; border-radius: 8px;
+      flex-shrink: 0; width: 74px; padding: 4px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--sidebar);
       display: flex; flex-direction: column; align-items: center; gap: 4px;
     }
@@ -195,32 +164,24 @@
     .hist-item img { width: 58px; height: 48px; object-fit: contain; border-radius: 5px; background: #101319; }
     .hist-item span { font-size: 11px; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Viewport */
     .stage { flex: 1; position: relative; min-width: 0; min-height: 0; background: radial-gradient(circle at 50% 42%, #1d222e 0%, #10131a 78%); }
     #glCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
     #glCanvas:active { cursor: grabbing; }
     #overlayCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-    .hud-top-left {
-      position: absolute; top: 12px; left: 12px; z-index: 10;
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    }
+    .hud-top-left { position: absolute; top: 12px; left: 12px; z-index: 10; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .pill-group {
       display: inline-flex; align-items: center; gap: 2px; padding: 3px;
       border-radius: 9px; background: rgba(20, 23, 31, 0.88); backdrop-filter: blur(8px);
       border: 1px solid var(--border);
     }
-    .pill-btn {
-      padding: 5px 10px; border-radius: 6px; border: none; background: transparent;
-      color: var(--muted); font-size: 12px; font-weight: 600;
-    }
+    .pill-btn { padding: 5px 10px; border-radius: 6px; border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; }
     .pill-btn:hover { color: var(--text); }
     .pill-btn.active { background: var(--accent); color: var(--accent-fg); }
 
     .hud-top-right {
       position: absolute; top: 12px; right: 12px; z-index: 10;
-      display: flex; align-items: center; gap: 10px;
-      padding: 6px 11px; border-radius: 9px;
+      display: flex; align-items: center; gap: 9px; padding: 6px 11px; border-radius: 9px;
       background: rgba(20, 23, 31, 0.88); backdrop-filter: blur(8px);
       border: 1px solid var(--border); font-size: 12px;
     }
@@ -241,7 +202,16 @@
       border: 1px solid var(--border);
     }
 
-    /* Progress Overlay */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 40; background: rgba(10, 12, 17, 0.78);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 430px; background: var(--sidebar); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 13px;
+    }
+
     .gen-overlay {
       position: absolute; inset: 0; z-index: 25;
       background: rgba(12, 14, 19, 0.78); backdrop-filter: blur(6px);
@@ -251,7 +221,7 @@
     .gen-card {
       width: 100%; max-width: 390px; background: var(--sidebar);
       border: 1px solid var(--border); border-radius: 14px; padding: 18px;
-      display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 48px rgba(0,0,0,0.55);
+      display: flex; flex-direction: column; gap: 12px;
     }
     .bar-track { height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; }
     .bar-fill { height: 100%; width: 10%; background: var(--accent); border-radius: 99px; transition: width 260ms ease; }
@@ -267,13 +237,9 @@
 
     @media (max-width: 820px) {
       .mobile-toggle { display: inline-flex; }
-      .sidebar {
-        position: absolute; inset: 0 auto 0 0;
-        transform: translateX(-100%); transition: transform 200ms ease;
-      }
+      .sidebar { position: absolute; inset: 0 auto 0 0; transform: translateX(-100%); transition: transform 200ms ease; }
       .sidebar.open { transform: translateX(0); }
       .hud-top-right { display: none; }
-      .status-pill span.hide-sm { display: none; }
     }
   </style>
 </head>
@@ -282,14 +248,15 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-logo">3D</div>
-        <h1 class="brand-title">TripoSR Studio</h1>
-        <div id="statusPill" class="status-pill" title="Real VAST-AI-Research/TripoSR Neural Engine">
+        <h1 class="brand-title">Tripo3D Multi-Engine Studio</h1>
+        <div id="statusPill" class="status-pill">
           <span id="statusDot" class="status-dot"></span>
-          <span id="statusText">Loading TripoSR...</span>
+          <span id="statusText">Checking engines...</span>
         </div>
       </div>
       <div class="top-actions">
         <button id="mobileMenuBtn" class="btn btn-sm mobile-toggle">Create</button>
+        <button id="settingsBtn" class="btn btn-sm">API Keys</button>
         <a id="downloadGlbLink" class="btn btn-primary btn-sm" href="#" download>Download .GLB</a>
         <a id="downloadObjLink" class="btn btn-sm" href="#" download>.OBJ</a>
         <button id="savePngBtn" class="btn btn-sm">PNG</button>
@@ -298,10 +265,27 @@
 
     <div class="workspace">
       <aside id="sidebar" class="sidebar">
+        <!-- AI Engine Selector -->
+        <div class="engine-bar">
+          <div class="field-row">
+            <span class="label">3D AI Engine</span>
+            <span id="engineBadge" class="mono" style="color:var(--accent)">HD Ready</span>
+          </div>
+          <select id="engineSelect">
+            <option value="hunyuan3d">Hunyuan3D-2 HD (Realistic Faces · Free ZeroGPU)</option>
+            <option value="tripo_api">Tripo Official API v2.5 / v3.0 (4K PBR UV)</option>
+            <option value="triposr">TripoSR Local (Fast Objects · CPU/GPU Offline)</option>
+          </select>
+          <div id="engineNote" class="engine-note">
+            Hunyuan3D-2 generates crisp human faces &amp; UV textures via HuggingFace ZeroGPU (add HF Token in API Keys for priority quota).
+          </div>
+        </div>
+
         <div class="mode-tabs" role="tablist">
-          <button class="mode-tab active" data-mode="image">Image to 3D</button>
-          <button class="mode-tab" data-mode="sketch">Sketch to 3D</button>
-          <button class="mode-tab" data-mode="examples">Examples</button>
+          <button class="mode-tab active" data-mode="image">Image</button>
+          <button class="mode-tab" data-mode="text">Text</button>
+          <button class="mode-tab" data-mode="sketch">Sketch</button>
+          <button class="mode-tab" data-mode="examples">Gallery</button>
         </div>
 
         <div class="sidebar-body">
@@ -311,35 +295,32 @@
               <input id="fileInput" type="file" accept="image/*" hidden />
               <img id="uploadPreview" alt="Preview" style="display:none" />
               <div id="dropPrompt">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--muted)">
-                  <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
-                </svg>
-                <p class="drop-title">Drop any image or click to upload</p>
-                <p class="drop-sub">PNG, JPG, WebP — Real TripoSR Neural 3D</p>
+                <p class="drop-title">Drop any photo / T-pose or click to upload</p>
+                <p class="drop-sub">PNG, JPG, WebP — Auto background removal</p>
               </div>
             </div>
 
             <div class="card">
               <label class="field-row" style="cursor:pointer">
-                <span>Auto Remove Background (rembg)</span>
+                <span>Auto Remove Background</span>
                 <input id="removeBgChk" type="checkbox" checked />
               </label>
 
-              <div class="field">
+              <div class="field" id="localResField">
                 <div class="field-row">
-                  <span class="label">Mesh Detail (Marching Cubes)</span>
+                  <span class="label">TripoSR Mesh Detail</span>
                   <span id="resLabel" class="mono">160³</span>
                 </div>
                 <select id="resSelect">
-                  <option value="128">128³ — Fast (~20s on CPU)</option>
-                  <option value="160" selected>160³ — Balanced HD (~35s)</option>
-                  <option value="192">192³ — High Detail (~55s)</option>
+                  <option value="128">128³ — Fast</option>
+                  <option value="160" selected>160³ — Balanced HD</option>
+                  <option value="192">192³ — High Detail</option>
                 </select>
               </div>
 
               <div class="field">
                 <div class="field-row">
-                  <span class="label">Foreground Framing Ratio</span>
+                  <span class="label">Foreground Framing</span>
                   <span id="fgVal" class="mono">0.85</span>
                 </div>
                 <input id="fgSlider" type="range" min="0.60" max="0.95" step="0.01" value="0.85" />
@@ -347,50 +328,56 @@
             </div>
 
             <button id="generateImgBtn" class="btn btn-primary" style="width:100%;padding:11px 14px;font-size:13px">
-              Generate Real 3D Model
+              Generate 3D Model from Image
             </button>
           </section>
 
-          <!-- MODE 2: SKETCH TO 3D -->
+          <!-- MODE 2: TEXT TO 3D -->
+          <section id="panel-text" class="panel">
+            <div class="field">
+              <span class="label">Text Prompt (Works with Hunyuan3D-2 &amp; Tripo Cloud API)</span>
+              <textarea id="textPromptInput" placeholder="Example: A realistic South Asian woman in a black silk sari with gold embroidery, T-pose, game-ready 3D character..."></textarea>
+            </div>
+            <button id="generateTextBtn" class="btn btn-primary" style="width:100%;padding:11px 14px;font-size:13px">
+              Generate 3D Model from Text
+            </button>
+          </section>
+
+          <!-- MODE 3: SKETCH TO 3D -->
           <section id="panel-sketch" class="panel">
             <div class="sketch-wrap">
               <canvas id="sketchCanvas" width="512" height="512"></canvas>
             </div>
             <div class="card">
-              <div class="swatch-row" id="swatchRow">
-                <button class="swatch active" data-color="#e89b2d" style="background:#e89b2d" title="Amber"></button>
-                <button class="swatch" data-color="#e04f47" style="background:#e04f47" title="Crimson"></button>
-                <button class="swatch" data-color="#3b82f6" style="background:#3b82f6" title="Blue"></button>
-                <button class="swatch" data-color="#22c55e" style="background:#22c55e" title="Green"></button>
-                <button class="swatch" data-color="#f8fafc" style="background:#f8fafc" title="White"></button>
-                <button class="swatch" data-color="#8b5e3c" style="background:#8b5e3c" title="Wood"></button>
-                <button class="swatch" data-color="#334155" style="background:#334155" title="Slate"></button>
+              <div class="swatch-row">
+                <button class="swatch active" data-color="#e89b2d" style="background:#e89b2d"></button>
+                <button class="swatch" data-color="#e04f47" style="background:#e04f47"></button>
+                <button class="swatch" data-color="#3b82f6" style="background:#3b82f6"></button>
+                <button class="swatch" data-color="#22c55e" style="background:#22c55e"></button>
+                <button class="swatch" data-color="#f8fafc" style="background:#f8fafc"></button>
+                <button class="swatch" data-color="#8b5e3c" style="background:#8b5e3c"></button>
               </div>
               <div class="field">
-                <div class="field-row">
-                  <span class="label">Brush Size</span>
-                  <span id="brushVal" class="mono">24px</span>
-                </div>
+                <div class="field-row"><span class="label">Brush Size</span><span id="brushVal" class="mono">24px</span></div>
                 <input id="brushSlider" type="range" min="6" max="54" value="24" />
               </div>
               <div class="field-row">
                 <button id="eraserBtn" class="btn btn-sm" style="flex:1">Eraser: Off</button>
-                <button id="clearSketchBtn" class="btn btn-sm" style="flex:1">Clear Canvas</button>
+                <button id="clearSketchBtn" class="btn btn-sm" style="flex:1">Clear</button>
               </div>
             </div>
             <button id="generateSketchBtn" class="btn btn-primary" style="width:100%;padding:11px 14px;font-size:13px">
-              Turn Sketch into 3D (TripoSR)
+              Turn Sketch into 3D
             </button>
           </section>
 
-          <!-- MODE 3: OFFICIAL EXAMPLES GALLERY -->
+          <!-- MODE 4: EXAMPLES GALLERY -->
           <section id="panel-examples" class="panel">
-            <p class="drop-sub">Click any concept image to run real TripoSR 3D reconstruction:</p>
+            <p class="drop-sub">Click any image to generate a 3D model using your selected engine:</p>
             <div id="examplesGrid" class="examples-grid"></div>
           </section>
         </div>
 
-        <!-- Generated Model History -->
         <div class="history-box">
           <div class="history-head">
             <span>Generated 3D Assets</span>
@@ -400,12 +387,10 @@
         </div>
       </aside>
 
-      <!-- Main 3D Viewport -->
       <main class="stage">
         <canvas id="glCanvas"></canvas>
         <canvas id="overlayCanvas"></canvas>
 
-        <!-- Shading Controls -->
         <div class="hud-top-left">
           <div class="pill-group">
             <button class="pill-btn active" data-shade="pbr">Textured</button>
@@ -416,15 +401,14 @@
           <button id="lightMenuBtn" class="btn btn-sm">Lighting &amp; PBR</button>
         </div>
 
-        <!-- Lighting Popover -->
         <div id="lightPopover" class="light-popover">
           <div class="field">
             <div class="field-row"><span class="label">Roughness</span><span id="roughVal" class="mono">0.52</span></div>
             <input id="roughSlider" type="range" min="0.08" max="0.96" step="0.02" value="0.52" />
           </div>
           <div class="field">
-            <div class="field-row"><span class="label">Metallic</span><span id="metalVal" class="mono">0.08</span></div>
-            <input id="metalSlider" type="range" min="0" max="0.95" step="0.02" value="0.08" />
+            <div class="field-row"><span class="label">Metallic</span><span id="metalVal" class="mono">0.06</span></div>
+            <input id="metalSlider" type="range" min="0" max="0.95" step="0.02" value="0.06" />
           </div>
           <div class="field">
             <div class="field-row"><span class="label">Key Light Angle</span><span id="lightAngleVal" class="mono">42°</span></div>
@@ -440,16 +424,14 @@
           </label>
         </div>
 
-        <!-- Telemetry HUD -->
         <div class="hud-top-right">
-          <strong id="hudTitle">Loading...</strong>
+          <strong id="hudTitle">Ready</strong>
+          <span class="hud-sep">|</span>
+          <span id="hudEngine" style="color:var(--accent)">—</span>
           <span class="hud-sep">|</span>
           <span id="hudTris" class="mono" style="color:var(--muted)">0 tris</span>
-          <span class="hud-sep">|</span>
-          <span id="hudVerts" class="mono" style="color:var(--muted)">0 verts</span>
         </div>
 
-        <!-- Camera Toolbar -->
         <div class="hud-bottom">
           <button class="pill-btn" data-cam="iso">Iso</button>
           <button class="pill-btn" data-cam="front">Front</button>
@@ -460,15 +442,14 @@
           <button id="resetCamBtn" class="pill-btn">Reset</button>
         </div>
 
-        <!-- Neural Inference Progress Overlay -->
         <div id="genOverlay" class="gen-overlay">
           <div class="gen-card">
             <div class="field-row">
-              <strong id="genTitle">Running TripoSR Neural 3D...</strong>
+              <strong id="genTitle">Generating HD 3D Model...</strong>
               <span id="genTimer" class="mono" style="color:var(--accent)">0.0s</span>
             </div>
             <div class="bar-track"><div id="genBar" class="bar-fill"></div></div>
-            <div id="genStage" style="font-size:12px;color:var(--muted)">Preparing input image...</div>
+            <div id="genStage" style="font-size:12px;color:var(--muted)">Preparing input...</div>
           </div>
         </div>
 
@@ -477,13 +458,43 @@
     </div>
   </div>
 
+  <!-- API & Engine Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="field-row">
+        <strong style="font-size:14px">HD Engine API Settings</strong>
+        <button id="closeSettingsBtn" class="btn btn-sm">Close</button>
+      </div>
+      <div class="field">
+        <span class="label">Tripo Official API Key (platform.tripo3d.ai/api-keys)</span>
+        <input id="tripoKeyInput" type="password" placeholder="tsk_..." autocomplete="off" />
+      </div>
+      <div class="field">
+        <span class="label">Tripo Cloud Model Version</span>
+        <select id="tripoVerSelect">
+          <option value="v2.5-20250123">Tripo v2.5 (HD PBR · Recommended)</option>
+          <option value="v3.0-20250812">Tripo v3.0 (Ultra-HD Geometry)</option>
+          <option value="v2.0-20240919">Tripo v2.0 (Fast PBR)</option>
+        </select>
+      </div>
+      <div class="field">
+        <span class="label">HuggingFace Token (Optional — boosts Hunyuan3D-2 ZeroGPU quota)</span>
+        <input id="hfTokenInput" type="password" placeholder="hf_..." autocomplete="off" />
+      </div>
+      <div class="field">
+        <span class="label">Hunyuan3D-2 Gradio Space / Local URL</span>
+        <input id="hunyuanSpaceInput" type="text" value="tencent/Hunyuan3D-2" />
+      </div>
+      <p class="drop-sub">Keys stay in server memory only and are never saved to disk or git.</p>
+      <button id="saveSettingsBtn" class="btn btn-primary" style="width:100%;padding:10px">Save Settings</button>
+    </div>
+  </div>
+
 <script>
 (() => {
   'use strict';
 
-  // ---- Minimal Matrix Math ----
   const M4 = {
-    identity() { const m = new Float32Array(16); m[0]=m[5]=m[10]=m[15]=1; return m; },
     multiply(a, b) {
       const o = new Float32Array(16);
       for (let c = 0; c < 4; c++)
@@ -492,8 +503,7 @@
       return o;
     },
     perspective(fov, aspect, near, far) {
-      const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
-      const o = new Float32Array(16);
+      const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far), o = new Float32Array(16);
       o[0] = f / aspect; o[5] = f; o[10] = (far + near) * nf; o[11] = -1; o[14] = 2 * far * near * nf;
       return o;
     },
@@ -502,8 +512,7 @@
       let l = Math.hypot(zx, zy, zz) || 1; zx/=l; zy/=l; zz/=l;
       let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
       l = Math.hypot(xx, xy, xz) || 1; xx/=l; xy/=l; xz/=l;
-      const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
-      const o = new Float32Array(16);
+      const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx, o = new Float32Array(16);
       o[0]=xx; o[1]=yx; o[2]=zx; o[4]=xy; o[5]=yy; o[6]=zy; o[8]=xz; o[9]=yz; o[10]=zz; o[15]=1;
       o[12]=-(xx*eye[0]+xy*eye[1]+xz*eye[2]);
       o[13]=-(yx*eye[0]+yy*eye[1]+yz*eye[2]);
@@ -512,7 +521,6 @@
     }
   };
 
-  // ---- WebGL PBR Renderer ----
   const glCanvas = document.getElementById('glCanvas');
   const overlayCanvas = document.getElementById('overlayCanvas');
   const overlayCtx = overlayCanvas.getContext('2d');
@@ -525,14 +533,14 @@
     attribute vec3 aPos;
     attribute vec3 aNorm;
     attribute vec3 aCol;
+    attribute vec2 aUv;
     uniform mat4 uViewProj;
     varying vec3 vPos;
     varying vec3 vNorm;
     varying vec3 vCol;
+    varying vec2 vUv;
     void main() {
-      vPos = aPos;
-      vNorm = normalize(aNorm);
-      vCol = aCol;
+      vPos = aPos; vNorm = normalize(aNorm); vCol = aCol; vUv = aUv;
       gl_Position = uViewProj * vec4(aPos, 1.0);
     }
   `;
@@ -541,11 +549,14 @@
     varying vec3 vPos;
     varying vec3 vNorm;
     varying vec3 vCol;
+    varying vec2 vUv;
     uniform vec3 uCamPos;
     uniform vec3 uLightDir;
     uniform float uRoughness;
     uniform float uMetallic;
-    uniform int uMode; // 0=PBR, 1=Clay, 2=Normals
+    uniform int uMode;
+    uniform float uHasTex;
+    uniform sampler2D uTex;
 
     const float PI = 3.14159265;
     float D_GGX(float ndh, float r) {
@@ -562,7 +573,8 @@
       vec3 V = normalize(uCamPos - vPos);
       if (uMode == 2) { gl_FragColor = vec4(N * 0.5 + 0.5, 1.0); return; }
 
-      vec3 albedo = (uMode == 1) ? vec3(0.80, 0.74, 0.69) : pow(clamp(vCol, 0.0, 1.0), vec3(2.2));
+      vec3 baseSrgb = (uHasTex > 0.5) ? texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y)).rgb : vCol;
+      vec3 albedo = (uMode == 1) ? vec3(0.80, 0.74, 0.69) : pow(clamp(baseSrgb, 0.0, 1.0), vec3(2.2));
       float metal = (uMode == 1) ? 0.04 : uMetallic;
       float rough = (uMode == 1) ? 0.62 : clamp(uRoughness, 0.06, 0.98);
 
@@ -580,12 +592,11 @@
       vec3 keyL = (kD * albedo / PI + spec) * vec3(1.0, 0.98, 0.94) * ndl1 * 2.15;
 
       vec3 L2 = normalize(vec3(-uLightDir.z, 0.45, uLightDir.x));
-      vec3 fillL = albedo * (1.0 - metal * 0.5) * vec3(0.68, 0.78, 0.94) * max(dot(N, L2), 0.0) * 0.65;
-
+      vec3 fillL = albedo * (1.0 - metal * 0.5) * vec3(0.70, 0.78, 0.94) * max(dot(N, L2), 0.0) * 0.65;
       float hemi = N.y * 0.5 + 0.5;
-      vec3 amb = mix(vec3(0.24, 0.23, 0.24), vec3(0.76, 0.82, 0.92), hemi) * albedo * 0.62;
-      float rim = pow(1.0 - ndv, 3.0) * 0.22;
-      float ao = clamp(0.55 + vPos.y * 0.45, 0.55, 1.0);
+      vec3 amb = mix(vec3(0.26, 0.25, 0.26), vec3(0.80, 0.85, 0.94), hemi) * albedo * 0.68;
+      float rim = pow(1.0 - ndv, 3.0) * 0.20;
+      float ao = clamp(0.58 + vPos.y * 0.42, 0.58, 1.0);
 
       vec3 col = (amb + keyL + fillL + vec3(rim)) * ao;
       col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
@@ -593,45 +604,28 @@
       gl_FragColor = vec4(col, 1.0);
     }
   `;
-  const VS_LINE = `
-    attribute vec3 aPos;
-    uniform mat4 uViewProj;
-    void main() {
-      gl_Position = uViewProj * vec4(aPos, 1.0);
-      gl_Position.z -= 0.0005;
-    }
-  `;
-  const FS_LINE = `
-    precision mediump float;
-    uniform vec4 uColor;
-    void main() { gl_FragColor = uColor; }
-  `;
+  const VS_LINE = `attribute vec3 aPos; uniform mat4 uViewProj; void main(){ gl_Position = uViewProj * vec4(aPos,1.0); gl_Position.z -= 0.0005; }`;
+  const FS_LINE = `precision mediump float; uniform vec4 uColor; void main(){ gl_FragColor = uColor; }`;
 
   function makeProg(vs, fs) {
-    const compile = (t, s) => {
-      const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh));
-      return sh;
-    };
-    const p = gl.createProgram();
-    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(p);
-    return p;
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+    const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p;
   }
 
-  const pbrProg = makeProg(VS, FS);
-  const lineProg = makeProg(VS_LINE, FS_LINE);
+  const pbrProg = makeProg(VS, FS), lineProg = makeProg(VS_LINE, FS_LINE);
   const L = {
     aPos: gl.getAttribLocation(pbrProg, 'aPos'),
     aNorm: gl.getAttribLocation(pbrProg, 'aNorm'),
     aCol: gl.getAttribLocation(pbrProg, 'aCol'),
+    aUv: gl.getAttribLocation(pbrProg, 'aUv'),
     uViewProj: gl.getUniformLocation(pbrProg, 'uViewProj'),
     uCamPos: gl.getUniformLocation(pbrProg, 'uCamPos'),
     uLightDir: gl.getUniformLocation(pbrProg, 'uLightDir'),
     uRoughness: gl.getUniformLocation(pbrProg, 'uRoughness'),
     uMetallic: gl.getUniformLocation(pbrProg, 'uMetallic'),
-    uMode: gl.getUniformLocation(pbrProg, 'uMode')
+    uMode: gl.getUniformLocation(pbrProg, 'uMode'),
+    uHasTex: gl.getUniformLocation(pbrProg, 'uHasTex'),
+    uTex: gl.getUniformLocation(pbrProg, 'uTex')
   };
   const LL = {
     aPos: gl.getAttribLocation(lineProg, 'aPos'),
@@ -639,43 +633,36 @@
     uColor: gl.getUniformLocation(lineProg, 'uColor')
   };
 
-  // Floor rings
+  // Default 1x1 white texture
+  const glTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, glTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255,255,255,255]));
+
   const floorBuf = (() => {
     const pts = [];
     for (const r of [0.8, 1.3, 1.8]) {
-      const seg = 64;
-      for (let i = 0; i < seg; i++) {
-        const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2;
+      for (let i = 0; i < 64; i++) {
+        const a0 = i/64*Math.PI*2, a1 = (i+1)/64*Math.PI*2;
         pts.push(Math.cos(a0)*r, 0.001, Math.sin(a0)*r, Math.cos(a1)*r, 0.001, Math.sin(a1)*r);
       }
     }
     pts.push(-1.8, 0.001, 0, 1.8, 0.001, 0, 0, 0.001, -1.8, 0, 0.001, 1.8);
-    const b = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
     return { buf: b, count: pts.length / 3 };
   })();
 
   const state = {
-    shade: 'pbr',
-    wireOverlay: false,
-    showFloor: true,
-    roughness: 0.52,
-    metallic: 0.08,
-    lightAngle: 42,
-    turntable: true,
-    cam: { yaw: 0.55, pitch: 0.24, dist: 3.45, target: [0, 0.92, 0] },
-    meshGpu: null,
-    models: [],
-    currentMeta: null,
-    selectedFile: null
+    shade: 'pbr', wireOverlay: false, showFloor: true,
+    roughness: 0.52, metallic: 0.06, lightAngle: 42, turntable: true,
+    cam: { yaw: 0.35, pitch: 0.18, dist: 3.5, target: [0, 0.94, 0] },
+    meshGpu: null, models: [], currentMeta: null, selectedFile: null
   };
 
   async function loadMeshFromMeta(meta) {
     state.currentMeta = meta;
     document.getElementById('hudTitle').textContent = meta.title;
+    document.getElementById('hudEngine').textContent = meta.engine || 'TripoSR';
     document.getElementById('hudTris').textContent = `${meta.faces.toLocaleString()} tris`;
-    document.getElementById('hudVerts').textContent = `${meta.verts.toLocaleString()} verts`;
     const glbA = document.getElementById('downloadGlbLink');
     const objA = document.getElementById('downloadObjLink');
     glbA.href = meta.glb_url; glbA.download = `${meta.id}.glb`;
@@ -684,63 +671,78 @@
     const res = await fetch(meta.meshbin_url);
     const buf = await res.arrayBuffer();
     const dv = new DataView(buf);
-    const vCount = dv.getUint32(0, true);
-    const iCount = dv.getUint32(4, true);
-    let off = 8;
+    const u8 = new Uint8Array(buf);
+    const isV2 = u8[0]===77 && u8[1]===66 && u8[2]===78 && u8[3]===50; // "MBN2"
+
+    let vCount, iCount, hasUV = 0, off;
+    if (isV2) {
+      vCount = dv.getUint32(4, true);
+      iCount = dv.getUint32(8, true);
+      hasUV = dv.getUint32(12, true);
+      off = 16;
+    } else {
+      vCount = dv.getUint32(0, true);
+      iCount = dv.getUint32(4, true);
+      off = 8;
+    }
+
     const pos = new Float32Array(buf, off, vCount * 3); off += vCount * 12;
     const norm = new Float32Array(buf, off, vCount * 3); off += vCount * 12;
     const col = new Float32Array(buf, off, vCount * 3); off += vCount * 12;
+    const uv = hasUV ? new Float32Array(buf, off, vCount * 2) : new Float32Array(vCount * 2);
+    if (hasUV) off += vCount * 8;
     const idx = new Uint32Array(buf, off, iCount);
 
-    // Build wireframe index subset (strided cleanly if super dense)
     const wire = new Uint32Array(iCount * 2);
     for (let i = 0, w = 0; i < iCount; i += 3) {
       const a = idx[i], b = idx[i+1], c = idx[i+2];
-      wire[w++] = a; wire[w++] = b;
-      wire[w++] = b; wire[w++] = c;
-      wire[w++] = c; wire[w++] = a;
+      wire[w++] = a; wire[w++] = b; wire[w++] = b; wire[w++] = c; wire[w++] = c; wire[w++] = a;
     }
 
     if (state.meshGpu) {
-      gl.deleteBuffer(state.meshGpu.pos);
-      gl.deleteBuffer(state.meshGpu.norm);
-      gl.deleteBuffer(state.meshGpu.col);
-      gl.deleteBuffer(state.meshGpu.idx);
-      gl.deleteBuffer(state.meshGpu.wire);
+      gl.deleteBuffer(state.meshGpu.pos); gl.deleteBuffer(state.meshGpu.norm);
+      gl.deleteBuffer(state.meshGpu.col); gl.deleteBuffer(state.meshGpu.uv);
+      gl.deleteBuffer(state.meshGpu.idx); gl.deleteBuffer(state.meshGpu.wire);
     }
-    const mk = (arr, target = gl.ARRAY_BUFFER) => {
-      const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, arr, gl.STATIC_DRAW); return b;
-    };
+    const mk = (arr, t = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, arr, gl.STATIC_DRAW); return b; };
     state.meshGpu = {
-      pos: mk(pos), norm: mk(norm), col: mk(col),
+      pos: mk(pos), norm: mk(norm), col: mk(col), uv: mk(uv),
       idx: mk(idx, gl.ELEMENT_ARRAY_BUFFER), idxCount: iCount,
-      wire: mk(wire, gl.ELEMENT_ARRAY_BUFFER), wireCount: wire.length
+      wire: mk(wire, gl.ELEMENT_ARRAY_BUFFER), wireCount: wire.length,
+      hasTex: false
     };
+
+    if (hasUV && meta.tex_url) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        gl.bindTexture(gl.TEXTURE_2D, glTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        if (state.meshGpu) state.meshGpu.hasTex = true;
+      };
+      img.src = meta.tex_url;
+    }
     renderHistory();
   }
 
-  // ---- Render Loop ----
-  let isDragging = false, dragBtn = 0, px = 0, py = 0;
-  let lastTs = performance.now() * 0.001;
-
+  let isDragging = false, dragBtn = 0, px = 0, py = 0, lastTs = performance.now() * 0.001;
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const r = glCanvas.getBoundingClientRect();
-    const w = Math.max(1, Math.floor(r.width * dpr));
-    const h = Math.max(1, Math.floor(r.height * dpr));
+    const w = Math.max(1, Math.floor(r.width * dpr)), h = Math.max(1, Math.floor(r.height * dpr));
     if (glCanvas.width !== w || glCanvas.height !== h) {
-      glCanvas.width = w; glCanvas.height = h;
-      overlayCanvas.width = w; overlayCanvas.height = h;
-      gl.viewport(0, 0, w, h);
+      glCanvas.width = w; glCanvas.height = h; overlayCanvas.width = w; overlayCanvas.height = h; gl.viewport(0, 0, w, h);
     }
   }
 
   function renderFrame(now) {
-    const dt = Math.min(0.05, now - lastTs);
-    lastTs = now;
+    const dt = Math.min(0.05, now - lastTs); lastTs = now;
     resize();
-
-    if (state.turntable && !isDragging) state.cam.yaw += dt * 0.38;
+    if (state.turntable && !isDragging) state.cam.yaw += dt * 0.36;
 
     gl.clearColor(0.075, 0.086, 0.114, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -761,8 +763,7 @@
       gl.uniformMatrix4fv(LL.uViewProj, false, vp);
       gl.uniform4f(LL.uColor, 0.55, 0.62, 0.74, 0.25);
       gl.bindBuffer(gl.ARRAY_BUFFER, floorBuf.buf);
-      gl.enableVertexAttribArray(LL.aPos);
-      gl.vertexAttribPointer(LL.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(LL.aPos); gl.vertexAttribPointer(LL.aPos, 3, gl.FLOAT, false, 0, 0);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.drawArrays(gl.LINES, 0, floorBuf.count);
       gl.disable(gl.BLEND);
@@ -779,23 +780,22 @@
         gl.uniform1f(L.uRoughness, state.roughness);
         gl.uniform1f(L.uMetallic, state.metallic);
         gl.uniform1i(L.uMode, state.shade === 'clay' ? 1 : state.shade === 'normals' ? 2 : 0);
+        gl.uniform1f(L.uHasTex, mg.hasTex ? 1.0 : 0.0);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, glTex);
+        gl.uniform1i(L.uTex, 0);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, mg.pos);
-        gl.enableVertexAttribArray(L.aPos); gl.vertexAttribPointer(L.aPos, 3, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, mg.norm);
-        gl.enableVertexAttribArray(L.aNorm); gl.vertexAttribPointer(L.aNorm, 3, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, mg.col);
-        gl.enableVertexAttribArray(L.aCol); gl.vertexAttribPointer(L.aCol, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, mg.pos); gl.enableVertexAttribArray(L.aPos); gl.vertexAttribPointer(L.aPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, mg.norm); gl.enableVertexAttribArray(L.aNorm); gl.vertexAttribPointer(L.aNorm, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, mg.col); gl.enableVertexAttribArray(L.aCol); gl.vertexAttribPointer(L.aCol, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, mg.uv); gl.enableVertexAttribArray(L.aUv); gl.vertexAttribPointer(L.aUv, 2, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mg.idx);
         gl.drawElements(gl.TRIANGLES, mg.idxCount, gl.UNSIGNED_INT, 0);
       }
-
       if (state.shade === 'wire' || state.wireOverlay) {
         gl.useProgram(lineProg);
         gl.uniformMatrix4fv(LL.uViewProj, false, vp);
         gl.uniform4f(LL.uColor, 0.94, 0.65, 0.20, state.shade === 'wire' ? 0.75 : 0.18);
-        gl.bindBuffer(gl.ARRAY_BUFFER, mg.pos);
-        gl.enableVertexAttribArray(LL.aPos); gl.vertexAttribPointer(LL.aPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, mg.pos); gl.enableVertexAttribArray(LL.aPos); gl.vertexAttribPointer(LL.aPos, 3, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mg.wire);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.drawElements(gl.LINES, mg.wireCount, gl.UNSIGNED_INT, 0);
@@ -803,29 +803,21 @@
       }
     }
 
-    // XYZ Gizmo
-    const w = overlayCanvas.width, h = overlayCanvas.height;
+    const w = overlayCanvas.width, h = overlayCanvas.height, dpr = Math.min(window.devicePixelRatio || 1, 2);
     overlayCtx.clearRect(0, 0, w, h);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const gx = w - 36 * dpr, gy = h - 36 * dpr, len = 18 * dpr;
+    const gx = w - 36*dpr, gy = h - 36*dpr, len = 18*dpr;
     const cy = Math.cos(-c.yaw), sy = Math.sin(-c.yaw), cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
-    overlayCtx.font = `700 ${10 * dpr}px sans-serif`;
-    overlayCtx.textAlign = 'center'; overlayCtx.textBaseline = 'middle';
+    overlayCtx.font = `700 ${10*dpr}px sans-serif`; overlayCtx.textAlign = 'center'; overlayCtx.textBaseline = 'middle';
     for (const ax of [{v:[1,0,0],c:'#ef4444',l:'X'}, {v:[0,1,0],c:'#22c55e',l:'Y'}, {v:[0,0,1],c:'#3b82f6',l:'Z'}]) {
       const rx = ax.v[0]*cy + ax.v[2]*sy, rz = -ax.v[0]*sy + ax.v[2]*cy, ry = ax.v[1]*cp - rz*sp;
-      overlayCtx.strokeStyle = ax.c; overlayCtx.lineWidth = 1.8 * dpr;
+      overlayCtx.strokeStyle = ax.c; overlayCtx.lineWidth = 1.8*dpr;
       overlayCtx.beginPath(); overlayCtx.moveTo(gx, gy); overlayCtx.lineTo(gx + rx*len, gy - ry*len); overlayCtx.stroke();
       overlayCtx.fillStyle = ax.c; overlayCtx.fillText(ax.l, gx + rx*(len+7*dpr), gy - ry*(len+7*dpr));
     }
-
     requestAnimationFrame(ts => renderFrame(ts * 0.001));
   }
 
-  // Camera Pointer Controls
-  glCanvas.addEventListener('pointerdown', e => {
-    isDragging = true; dragBtn = e.button; px = e.clientX; py = e.clientY;
-    glCanvas.setPointerCapture(e.pointerId);
-  });
+  glCanvas.addEventListener('pointerdown', e => { isDragging = true; dragBtn = e.button; px = e.clientX; py = e.clientY; glCanvas.setPointerCapture(e.pointerId); });
   glCanvas.addEventListener('pointermove', e => {
     if (!isDragging) return;
     const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
@@ -841,19 +833,28 @@
   });
   glCanvas.addEventListener('pointerup', () => isDragging = false);
   glCanvas.addEventListener('contextmenu', e => e.preventDefault());
-  glCanvas.addEventListener('wheel', e => {
-    e.preventDefault();
-    state.cam.dist = Math.max(1.3, Math.min(8.5, state.cam.dist * (1 + e.deltaY * 0.0012)));
-  }, { passive: false });
+  glCanvas.addEventListener('wheel', e => { e.preventDefault(); state.cam.dist = Math.max(1.3, Math.min(8.5, state.cam.dist * (1 + e.deltaY * 0.0012))); }, { passive: false });
 
-  // ---- Toast & Job Polling ----
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg; el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
   }
+
+  const ENGINE_NOTES = {
+    hunyuan3d: 'Hunyuan3D-2 HD (Tencent) — Best free open-source engine for realistic human faces, clothing & UV textures via ZeroGPU.',
+    tripo_api: 'Tripo Official Cloud API (v2.5 / v3.0) — Production 4K PBR UV textures & studio-grade characters. Add key in API Keys.',
+    triposr: 'TripoSR Local — Runs 100% offline on CPU or GPU with no API key. Best for props, furniture, toys & stylized objects.'
+  };
+  const engSel = document.getElementById('engineSelect');
+  function updateEngineUI() {
+    const v = engSel.value;
+    document.getElementById('engineNote').textContent = ENGINE_NOTES[v];
+    document.getElementById('localResField').style.display = v === 'triposr' ? 'flex' : 'none';
+  }
+  engSel.addEventListener('change', updateEngineUI);
+  updateEngineUI();
 
   async function pollJob(jobId) {
     const overlay = document.getElementById('genOverlay');
@@ -862,50 +863,41 @@
     const timerEl = document.getElementById('genTimer');
     overlay.classList.add('show');
     const startMs = performance.now();
-
     while (true) {
-      const elapsed = ((performance.now() - startMs) / 1000).toFixed(1);
-      timerEl.textContent = `${elapsed}s`;
-      const res = await fetch(`/api/jobs/${jobId}`);
-      const job = await res.json();
+      timerEl.textContent = `${((performance.now() - startMs) / 1000).toFixed(1)}s`;
+      const job = await (await fetch(`/api/jobs/${jobId}`)).json();
       bar.style.width = `${Math.max(8, job.progress || 10)}%`;
-      stageEl.textContent = job.stage || 'Running TripoSR...';
-
+      stageEl.textContent = job.stage || 'Running...';
       if (job.status === 'done' && job.result) {
         overlay.classList.remove('show');
         await refreshModels(job.result.id);
-        showToast(`Generated ${job.result.title} (${job.result.faces.toLocaleString()} tris) in ${job.result.elapsed_sec}s`);
+        showToast(`Generated ${job.result.title} (${job.result.faces.toLocaleString()} tris)`);
         return;
       }
       if (job.status === 'error') {
         overlay.classList.remove('show');
-        showToast(`Generation failed: ${job.error}`);
+        showToast(job.error || 'Generation failed');
         return;
       }
-      await new Promise(r => setTimeout(r, 650));
+      await new Promise(r => setTimeout(r, 750));
     }
   }
 
-  // ---- Backend Status, Examples & History ----
-  async function pollEngineStatus() {
+  async function pollStatus() {
     try {
-      const r = await fetch('/api/status');
-      const s = await r.json();
-      const dot = document.getElementById('statusDot');
-      const txt = document.getElementById('statusText');
+      const s = await (await fetch('/api/status')).json();
+      const dot = document.getElementById('statusDot'), txt = document.getElementById('statusText');
+      document.getElementById('hunyuanSpaceInput').value = s.hunyuan_space || 'tencent/Hunyuan3D-2';
+      document.getElementById('tripoVerSelect').value = s.tripo_model_version || 'v2.5-20250123';
       if (s.ready) {
         dot.className = 'status-dot ready';
-        txt.textContent = `TripoSR Ready (${s.device.toUpperCase()})`;
+        txt.textContent = s.tripo_api_configured ? `Ready (Local + Tripo API)` : `Ready (${s.device.toUpperCase()} + Hunyuan3D-2)`;
         return;
       }
-      if (s.error) {
-        dot.className = 'status-dot error';
-        txt.textContent = 'Engine Error';
-        return;
-      }
-      txt.textContent = 'Loading TripoSR Weights...';
+      if (s.loading) { txt.textContent = 'Loading Local TripoSR...'; }
+      else { dot.className = 'status-dot ready'; txt.textContent = 'Cloud HD Ready'; return; }
     } catch {}
-    setTimeout(pollEngineStatus, 1800);
+    setTimeout(pollStatus, 2000);
   }
 
   function renderHistory() {
@@ -922,8 +914,7 @@
   }
 
   async function refreshModels(selectId = null) {
-    const res = await fetch('/api/models');
-    const data = await res.json();
+    const data = await (await fetch('/api/models')).json();
     state.models = data.models || [];
     renderHistory();
     if (state.models.length) {
@@ -933,33 +924,48 @@
   }
 
   async function loadExamples() {
-    const res = await fetch('/api/examples');
-    const data = await res.json();
-    const grid = document.getElementById('examplesGrid');
-    grid.innerHTML = '';
+    const data = await (await fetch('/api/examples')).json();
+    const grid = document.getElementById('examplesGrid'); grid.innerHTML = '';
     for (const ex of data.examples || []) {
       const card = document.createElement('button');
       card.className = 'example-card';
       card.innerHTML = `<img src="${ex.url}" alt="${ex.label}" loading="lazy" /><span class="example-name">${ex.label}</span>`;
       card.addEventListener('click', async () => {
         document.getElementById('sidebar').classList.remove('open');
-        const r = await fetch('/api/generate/example', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const j = await (await fetch('/api/generate/example', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name: ex.name,
+            name: ex.name, engine: engSel.value,
             mc_resolution: parseInt(document.getElementById('resSelect').value, 10),
             foreground_ratio: parseFloat(document.getElementById('fgSlider').value)
           })
-        });
-        const j = await r.json();
+        })).json();
         if (j.job_id) pollJob(j.job_id);
       });
       grid.appendChild(card);
     }
   }
 
-  // ---- UI Tabs & Upload ----
+  // Settings modal
+  const modal = document.getElementById('settingsModal');
+  document.getElementById('settingsBtn').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('closeSettingsBtn').addEventListener('click', () => modal.classList.remove('open'));
+  document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+    const payload = {
+      tripo_model_version: document.getElementById('tripoVerSelect').value,
+      hunyuan_space: document.getElementById('hunyuanSpaceInput').value.trim()
+    };
+    const tk = document.getElementById('tripoKeyInput').value.trim();
+    const hf = document.getElementById('hfTokenInput').value.trim();
+    if (tk) payload.tripo_api_key = tk;
+    if (hf) payload.hf_token = hf;
+    await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    modal.classList.remove('open');
+    showToast('Engine settings saved');
+    pollStatus();
+  });
+
+  // Tabs & Upload
   document.querySelectorAll('.mode-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       const m = btn.dataset.mode;
@@ -967,26 +973,16 @@
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${m}`));
     });
   });
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
 
-  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.toggle('open');
-  });
-
-  const dropzone = document.getElementById('dropzone');
-  const fileInput = document.getElementById('fileInput');
-  const uploadPreview = document.getElementById('uploadPreview');
-  const dropPrompt = document.getElementById('dropPrompt');
-
+  const dropzone = document.getElementById('dropzone'), fileInput = document.getElementById('fileInput');
+  const uploadPreview = document.getElementById('uploadPreview'), dropPrompt = document.getElementById('dropPrompt');
   function selectFile(file) {
     if (!file) return;
     state.selectedFile = file;
-    const reader = new FileReader();
-    reader.onload = () => {
-      uploadPreview.src = reader.result;
-      uploadPreview.style.display = 'block';
-      dropPrompt.style.display = 'none';
-    };
-    reader.readAsDataURL(file);
+    const r = new FileReader();
+    r.onload = () => { uploadPreview.src = r.result; uploadPreview.style.display = 'block'; dropPrompt.style.display = 'none'; };
+    r.readAsDataURL(file);
   }
   dropzone.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', e => selectFile(e.target.files[0]));
@@ -994,141 +990,97 @@
   dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
   dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('drag'); selectFile(e.dataTransfer.files[0]); });
 
-  document.getElementById('resSelect').addEventListener('change', e => {
-    document.getElementById('resLabel').textContent = `${e.target.value}³`;
-  });
-  document.getElementById('fgSlider').addEventListener('input', e => {
-    document.getElementById('fgVal').textContent = (+e.target.value).toFixed(2);
-  });
+  document.getElementById('resSelect').addEventListener('change', e => document.getElementById('resLabel').textContent = `${e.target.value}³`);
+  document.getElementById('fgSlider').addEventListener('input', e => document.getElementById('fgVal').textContent = (+e.target.value).toFixed(2));
 
   document.getElementById('generateImgBtn').addEventListener('click', async () => {
-    if (!state.selectedFile) {
-      showToast('Please upload an image first (or pick one from Examples)');
-      return;
-    }
+    if (!state.selectedFile) { showToast('Upload an image first'); return; }
     document.getElementById('sidebar').classList.remove('open');
     const fd = new FormData();
     fd.append('file', state.selectedFile);
+    fd.append('engine', engSel.value);
     fd.append('remove_bg', document.getElementById('removeBgChk').checked ? 'true' : 'false');
     fd.append('foreground_ratio', document.getElementById('fgSlider').value);
     fd.append('mc_resolution', document.getElementById('resSelect').value);
-    const res = await fetch('/api/generate/image', { method: 'POST', body: fd });
-    const data = await res.json();
-    if (data.job_id) pollJob(data.job_id);
-    else showToast(data.detail || 'Upload error');
+    const data = await (await fetch('/api/generate/image', { method: 'POST', body: fd })).json();
+    if (data.job_id) pollJob(data.job_id); else showToast(data.detail || 'Error');
   });
 
-  // ---- Sketch-to-3D Canvas ----
-  const skCanvas = document.getElementById('sketchCanvas');
-  const skCtx = skCanvas.getContext('2d');
-  let skDraw = false, skColor = '#e89b2d', skSize = 24, skErase = false, skLast = null;
+  document.getElementById('generateTextBtn').addEventListener('click', async () => {
+    const prompt = document.getElementById('textPromptInput').value.trim();
+    if (!prompt) { showToast('Enter a text prompt first'); return; }
+    let eng = engSel.value;
+    if (eng === 'triposr') eng = 'hunyuan3d';
+    document.getElementById('sidebar').classList.remove('open');
+    const data = await (await fetch('/api/generate/text', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, engine: eng })
+    })).json();
+    if (data.job_id) pollJob(data.job_id); else showToast(data.detail || 'Error');
+  });
 
-  function skCoords(e) {
-    const r = skCanvas.getBoundingClientRect();
-    return [(e.clientX - r.left) * (skCanvas.width / r.width), (e.clientY - r.top) * (skCanvas.height / r.height)];
-  }
+  // Sketch canvas
+  const skCanvas = document.getElementById('sketchCanvas'), skCtx = skCanvas.getContext('2d');
+  let skDraw = false, skColor = '#e89b2d', skSize = 24, skErase = false, skLast = null;
+  function skCoords(e) { const r = skCanvas.getBoundingClientRect(); return [(e.clientX - r.left)*(skCanvas.width/r.width), (e.clientY - r.top)*(skCanvas.height/r.height)]; }
   skCanvas.addEventListener('pointerdown', e => {
     skDraw = true; skLast = skCoords(e); skCanvas.setPointerCapture(e.pointerId);
     skCtx.globalCompositeOperation = skErase ? 'destination-out' : 'source-over';
-    skCtx.fillStyle = skColor;
-    skCtx.beginPath(); skCtx.arc(skLast[0], skLast[1], skSize / 2, 0, Math.PI * 2); skCtx.fill();
+    skCtx.fillStyle = skColor; skCtx.beginPath(); skCtx.arc(skLast[0], skLast[1], skSize/2, 0, Math.PI*2); skCtx.fill();
   });
   skCanvas.addEventListener('pointermove', e => {
-    if (!skDraw) return;
-    const pt = skCoords(e);
+    if (!skDraw) return; const pt = skCoords(e);
     skCtx.globalCompositeOperation = skErase ? 'destination-out' : 'source-over';
     skCtx.strokeStyle = skColor; skCtx.lineWidth = skSize; skCtx.lineCap = 'round'; skCtx.lineJoin = 'round';
-    skCtx.beginPath(); skCtx.moveTo(skLast[0], skLast[1]); skCtx.lineTo(pt[0], pt[1]); skCtx.stroke();
-    skLast = pt;
+    skCtx.beginPath(); skCtx.moveTo(skLast[0], skLast[1]); skCtx.lineTo(pt[0], pt[1]); skCtx.stroke(); skLast = pt;
   });
   skCanvas.addEventListener('pointerup', () => { skDraw = false; skLast = null; });
-
-  document.querySelectorAll('.swatch').forEach(b => {
-    b.addEventListener('click', () => {
-      skColor = b.dataset.color; skErase = false;
-      document.getElementById('eraserBtn').textContent = 'Eraser: Off';
-      document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s === b));
-    });
-  });
-  document.getElementById('brushSlider').addEventListener('input', e => {
-    skSize = +e.target.value;
-    document.getElementById('brushVal').textContent = `${skSize}px`;
-  });
-  document.getElementById('eraserBtn').addEventListener('click', e => {
-    skErase = !skErase;
-    e.currentTarget.textContent = `Eraser: ${skErase ? 'On' : 'Off'}`;
-  });
-  document.getElementById('clearSketchBtn').addEventListener('click', () => {
-    skCtx.clearRect(0, 0, skCanvas.width, skCanvas.height);
-  });
+  document.querySelectorAll('.swatch').forEach(b => b.addEventListener('click', () => {
+    skColor = b.dataset.color; skErase = false; document.getElementById('eraserBtn').textContent = 'Eraser: Off';
+    document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s === b));
+  }));
+  document.getElementById('brushSlider').addEventListener('input', e => { skSize = +e.target.value; document.getElementById('brushVal').textContent = `${skSize}px`; });
+  document.getElementById('eraserBtn').addEventListener('click', e => { skErase = !skErase; e.currentTarget.textContent = `Eraser: ${skErase ? 'On' : 'Off'}`; });
+  document.getElementById('clearSketchBtn').addEventListener('click', () => skCtx.clearRect(0, 0, skCanvas.width, skCanvas.height));
   document.getElementById('generateSketchBtn').addEventListener('click', async () => {
     document.getElementById('sidebar').classList.remove('open');
-    const r = await fetch('/api/generate/sketch', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        data_url: skCanvas.toDataURL('image/png'),
-        title: 'Sketch 3D Model',
-        mc_resolution: parseInt(document.getElementById('resSelect').value, 10)
-      })
-    });
-    const j = await r.json();
+    const j = await (await fetch('/api/generate/sketch', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data_url: skCanvas.toDataURL('image/png'), engine: engSel.value, title: 'Sketch 3D Model', mc_resolution: parseInt(document.getElementById('resSelect').value, 10) })
+    })).json();
     if (j.job_id) pollJob(j.job_id);
   });
 
-  // ---- Shading, Lighting & Camera ----
-  document.querySelectorAll('[data-shade]').forEach(b => {
-    b.addEventListener('click', () => {
-      state.shade = b.dataset.shade;
-      document.querySelectorAll('[data-shade]').forEach(x => x.classList.toggle('active', x === b));
-    });
-  });
-  document.getElementById('lightMenuBtn').addEventListener('click', () => {
-    document.getElementById('lightPopover').classList.toggle('open');
-  });
-  document.getElementById('roughSlider').addEventListener('input', e => {
-    state.roughness = +e.target.value;
-    document.getElementById('roughVal').textContent = state.roughness.toFixed(2);
-  });
-  document.getElementById('metalSlider').addEventListener('input', e => {
-    state.metallic = +e.target.value;
-    document.getElementById('metalVal').textContent = state.metallic.toFixed(2);
-  });
-  document.getElementById('lightAngleSlider').addEventListener('input', e => {
-    state.lightAngle = +e.target.value;
-    document.getElementById('lightAngleVal').textContent = `${state.lightAngle}°`;
-  });
+  // Shading & Camera
+  document.querySelectorAll('[data-shade]').forEach(b => b.addEventListener('click', () => {
+    state.shade = b.dataset.shade;
+    document.querySelectorAll('[data-shade]').forEach(x => x.classList.toggle('active', x === b));
+  }));
+  document.getElementById('lightMenuBtn').addEventListener('click', () => document.getElementById('lightPopover').classList.toggle('open'));
+  document.getElementById('roughSlider').addEventListener('input', e => { state.roughness = +e.target.value; document.getElementById('roughVal').textContent = state.roughness.toFixed(2); });
+  document.getElementById('metalSlider').addEventListener('input', e => { state.metallic = +e.target.value; document.getElementById('metalVal').textContent = state.metallic.toFixed(2); });
+  document.getElementById('lightAngleSlider').addEventListener('input', e => { state.lightAngle = +e.target.value; document.getElementById('lightAngleVal').textContent = `${state.lightAngle}°`; });
   document.getElementById('wireOverlayChk').addEventListener('change', e => state.wireOverlay = e.target.checked);
   document.getElementById('floorChk').addEventListener('change', e => state.showFloor = e.target.checked);
 
   const CAMS = {
-    iso: { yaw: 0.55, pitch: 0.24, dist: 3.45, target: [0, 0.92, 0] },
-    front: { yaw: 0.0, pitch: 0.06, dist: 3.35, target: [0, 0.92, 0] },
-    side: { yaw: 1.57, pitch: 0.06, dist: 3.35, target: [0, 0.92, 0] },
-    top: { yaw: 0.0, pitch: 1.25, dist: 3.7, target: [0, 0.92, 0] }
+    iso: { yaw: 0.35, pitch: 0.18, dist: 3.5, target: [0, 0.94, 0] },
+    front: { yaw: 0.0, pitch: 0.06, dist: 3.4, target: [0, 0.94, 0] },
+    side: { yaw: 1.57, pitch: 0.06, dist: 3.4, target: [0, 0.94, 0] },
+    top: { yaw: 0.0, pitch: 1.25, dist: 3.7, target: [0, 0.94, 0] }
   };
-  document.querySelectorAll('[data-cam]').forEach(b => {
-    b.addEventListener('click', () => { const p = CAMS[b.dataset.cam]; state.cam = { ...p, target: p.target.slice() }; });
-  });
-  document.getElementById('resetCamBtn').addEventListener('click', () => {
-    state.cam = { ...CAMS.iso, target: CAMS.iso.target.slice() };
-  });
-  document.getElementById('turntableBtn').addEventListener('click', e => {
-    state.turntable = !state.turntable;
-    e.currentTarget.classList.toggle('active', state.turntable);
-  });
+  document.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => { const p = CAMS[b.dataset.cam]; state.cam = { ...p, target: p.target.slice() }; }));
+  document.getElementById('resetCamBtn').addEventListener('click', () => { state.cam = { ...CAMS.iso, target: CAMS.iso.target.slice() }; });
+  document.getElementById('turntableBtn').addEventListener('click', e => { state.turntable = !state.turntable; e.currentTarget.classList.toggle('active', state.turntable); });
   document.getElementById('savePngBtn').addEventListener('click', () => {
     glCanvas.toBlob(blob => {
-      if (!blob) return;
-      const u = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = u;
-      a.download = `${state.currentMeta?.id || 'triposr'}.png`; a.click();
+      if (!blob) return; const u = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = u; a.download = `${state.currentMeta?.id || 'model'}.png`; a.click();
       setTimeout(() => URL.revokeObjectURL(u), 200);
     });
   });
 
-  // Boot
-  pollEngineStatus();
+  pollStatus();
   loadExamples();
   refreshModels();
   requestAnimationFrame(ts => renderFrame(ts * 0.001));

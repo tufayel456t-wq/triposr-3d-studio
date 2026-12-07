@@ -1,54 +1,57 @@
-# TripoSR 3D Studio
+# Tripo3D Multi-Engine Studio (Hunyuan3D-2 HD + Tripo API + TripoSR)
 
-A self-hosted **Tripo AI 3D Model Generator** web studio powered by the open-source **[VAST-AI-Research/TripoSR](https://github.com/VAST-AI-Research/TripoSR)** neural 3D reconstruction model (MIT License).
+A self-hosted **Tripo AI 3D Model Generator Studio** supporting **3 real 3D AI engines** in one sleek WebGL PBR studio:
 
-Turn any **2D photo/image** or **hand-drawn sketch** into a real, textured 3D model (`.GLB` & `.OBJ`) ready for **Blender, Unity, Unreal Engine, Three.js, and 3D printing**—running locally on your own GPU or CPU, or deployed on **HuggingFace Spaces**.
+| Engine | Quality & Best For | Speed | Cost / Key |
+|---|---|---|---|
+| **Hunyuan3D-2 HD (Tencent)** | Realistic human faces, characters, clothes & 2K UV textures | ~20–40s (ZeroGPU) | **Free** (optional `HF_TOKEN` for higher quota) |
+| **Tripo Official API (v2.5 / v3.0)** | Production 4K PBR UV textures, Text-to-3D & Image-to-3D | ~15–30s (Cloud) | Requires `TRIPO_API_KEY` from [platform.tripo3d.ai](https://platform.tripo3d.ai/api-keys) |
+| **TripoSR Local (VAST-AI)** | Offline props, furniture, toys, sketches (CPU or GPU) | ~1s GPU / ~35s CPU | **100% Free & Offline** |
 
 ## Features
-- **Image to 3D (Real Neural AI):** Upload any PNG/JPG/WebP image with automatic background removal (`rembg`) and reconstruct a full 3D mesh with baked vertex colors.
-- **Sketch to 3D:** Draw directly on the built-in 2D canvas and convert your sketch into a 3D model with TripoSR.
-- **Examples Gallery:** One-click showcase images (`Chair`, `Robot`, `Hamburger`, `Fox`, `House`, `Horse`, `Teapot`, `Unicorn`, etc.).
-- **Zero-Dependency WebGL PBR Viewer:** Interactive 360° orbit/zoom, turntable spin, `Textured / Clay / Normals / Wireframe` shading modes, and live PBR lighting controls.
-- **1-Click Export:** Download `.GLB` (glTF 2.0), `.OBJ`, and `.PNG` renders.
-- **Works on CPU & GPU:** Automatically uses NVIDIA CUDA GPU if present (~1s generation) or runs on CPU (~25–50s generation) with a built-in `scikit-image` marching cubes fallback (no C++ compiler required!).
+- **Image to 3D, Text to 3D, Sketch to 3D & Examples Gallery**
+- **Real UV Texture + PBR WebGL Viewer** (`MBN2` streaming for both UV-textured `.GLB` from Hunyuan3D-2 / Tripo API and vertex-color TripoSR meshes)
+- **Shading & Studio Controls:** `Textured / Clay / Normals / Wireframe`, Metallic, Roughness, Light Rotation, 360° Orbit & Turntable
+- **1-Click Export:** `.GLB` (glTF 2.0 with PBR textures), `.OBJ`, and `.PNG`
+- **Built-in API Keys Modal:** Set `TRIPO_API_KEY`, `HF_TOKEN`, or custom `Hunyuan3D-2` Space URL at runtime (stored in memory only).
 
 ---
 
-## Quick Start (Windows)
-1. Install **Python 3.10–3.12** and **Git**.
-2. Clone this repo:
-   ```cmd
-   git clone https://github.com/tufayel456t-wq/triposr-3d-studio.git
-   cd triposr-3d-studio
-   ```
-3. Double-click **`start.bat`** (or run `start.bat` in Command Prompt).
-4. Your browser will open automatically at **`http://localhost:7860`**.
+## Option 1: Free Public Web App (HuggingFace Spaces — Works on Phone & PC!)
+1. Open [huggingface.co/new-space](https://huggingface.co/new-space) and create a new Space.
+2. Select **Docker → Blank** (CPU Basic is free!).
+3. Upload or push this repository (`tufayel456t-wq/triposr-3d-studio`) to the Space.
+4. *(Optional)* In Space **Settings → Variables & Secrets**, add `HF_TOKEN` (for Hunyuan3D-2 HD ZeroGPU) or `TRIPO_API_KEY` (for Tripo v2.5/v3.0 4K PBR).
+5. Open your Space URL from any phone or computer!
 
-## Quick Start (Linux / macOS)
-```bash
-git clone https://github.com/tufayel456t-wq/triposr-3d-studio.git
-cd triposr-3d-studio
-chmod +x start.sh
-./start.sh
-```
-Then open **`http://localhost:7860`** in your browser.
-
-## Deploy Free Online (HuggingFace Spaces — Docker)
-1. Go to [huggingface.co/new-space](https://huggingface.co/new-space).
-2. Choose **Docker (Blank)** as the Space SDK and select CPU Basic (free) or GPU.
-3. Upload or push this repository to your HuggingFace Space.
-4. HuggingFace builds the included `Dockerfile` and gives you a live public URL you can open from **any phone or PC**!
-
-## Google Colab (Free T4 GPU — ~1 Second per 3D Model!)
+## Option 2: Free NVIDIA T4 GPU on Google Colab (Fastest Free Setup)
+Open [colab.research.google.com](https://colab.research.google.com) → **Runtime → Change runtime type → T4 GPU**, and run:
 ```python
 !git clone https://github.com/tufayel456t-wq/triposr-3d-studio.git
 %cd triposr-3d-studio
 !git clone --depth=1 https://github.com/VAST-AI-Research/TripoSR.git
 !pip install -q -r requirements.txt pyngrok
 from pyngrok import ngrok
-print("Open:", ngrok.connect(7860))
+print("Open Studio URL:", ngrok.connect(7860))
 !uvicorn app:app --host 0.0.0.0 --port 7860
 ```
 
+## Option 3: Windows / Linux / macOS (Local PC)
+```bash
+git clone https://github.com/tufayel456t-wq/triposr-3d-studio.git
+cd triposr-3d-studio
+```
+- **Windows:** Double-click `start.bat`
+- **Linux / macOS:** `chmod +x start.sh && ./start.sh`
+- Open **`http://localhost:7860`** in your browser.
+
+### Environment Variables (Optional)
+```bash
+export TRIPO_API_KEY="tsk_..."
+export TRIPO_MODEL_VERSION="v2.5-20250123"
+export HF_TOKEN="hf_..."
+export HUNYUAN_SPACE="tencent/Hunyuan3D-2"
+```
+
 ## License
-Application code is MIT licensed. Powered by [VAST-AI-Research/TripoSR](https://github.com/VAST-AI-Research/TripoSR) (MIT License).
+MIT License. Integrates [VAST-AI-Research/TripoSR](https://github.com/VAST-AI-Research/TripoSR), [Tencent/Hunyuan3D-2](https://github.com/Tencent/Hunyuan3D-2), and [Tripo OpenAPI](https://developers.tripo3d.ai/).
